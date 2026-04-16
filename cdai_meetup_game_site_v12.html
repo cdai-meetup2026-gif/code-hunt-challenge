@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Hunt Challenge</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0a0a0a; }
+.app { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; background: #0a0a0a; min-height: 100vh; color: #fff; max-width: 480px; margin: 0 auto; }
+.screen { display: none; }
+.screen.active { display: block; }
+.header { background: #0a0a0a; padding: 1.25rem 1.5rem 0; border-bottom: 2px solid #a100ff; }
+.header-logo { display: flex; align-items: center; justify-content: space-between; padding-bottom: 1rem; }
+.header-left { display: flex; align-items: center; gap: 10px; }
+.logo-mark { width: 28px; height: 28px; background: #a100ff; clip-path: polygon(50% 0%, 100% 100%, 0% 100%); flex-shrink: 0; }
+.header-title { font-size: 13px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; }
+.admin-link { font-size: 11px; color: #444; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; padding: 4px 8px; border: 1px solid #222; }
+.admin-link:hover { color: #a100ff; border-color: #a100ff; }
+.body { padding: 1.5rem; }
+.page-title { font-size: 28px; font-weight: 500; color: #fff; line-height: 1.2; margin-bottom: 6px; }
+.page-title span { color: #a100ff; }
+.page-sub { font-size: 13px; color: #888; margin-bottom: 2rem; }
+.team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 2rem; }
+.team-btn { padding: 12px 6px; border: 1.5px solid #ccc; background: #fff; cursor: pointer; font-size: 12px; font-weight: 500; color: #111; letter-spacing: 0.06em; text-transform: uppercase; }
+.team-btn:hover, .team-btn.selected { border-color: #a100ff; color: #a100ff; background: #fff; }
+.start-btn { width: 100%; padding: 14px; border: none; background: #fff; color: #0a0a0a; font-size: 14px; font-weight: 500; cursor: pointer; letter-spacing: 0.1em; text-transform: uppercase; }
+.start-btn:disabled { background: #2a2a2a; color: #555; cursor: default; }
+.notice-bar { background: #1a0a2a; border: 1px solid #a100ff; padding: 10px 14px; margin-bottom: 1.5rem; font-size: 13px; color: #cc88ff; display: none; }
+.notice-bar.active { display: block; }
+.input-block { margin-bottom: 1.5rem; }
+.input-label { font-size: 11px; color: #888; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+.input-label-sub { font-size: 10px; color: #555; margin-bottom: 8px; }
+.input-row { display: flex; }
+.pw-input { flex: 1; padding: 11px 14px; border: 1.5px solid #444; border-right: none; background: #1e1e1e; color: #fff; font-size: 14px; outline: none; }
+.pw-input:focus { border-color: #a100ff; }
+.pw-input::placeholder { color: #555; }
+.pw-btn { padding: 11px 18px; background: #a100ff; border: none; color: #fff; font-size: 13px; font-weight: 500; cursor: pointer; letter-spacing: 0.06em; text-transform: uppercase; }
+.pw-btn:hover { background: #8800dd; }
+.toast { padding: 10px 14px; font-size: 13px; margin-top: 8px; display: none; border-left: 3px solid; }
+.toast.success { background: #0a1a0a; border-color: #00cc66; color: #00cc66; display: block; }
+.toast.error { background: #1a0a0a; border-color: #ff4444; color: #ff4444; display: block; }
+.toast.warn { background: #1a1400; border-color: #ffaa00; color: #ffaa00; display: block; }
+.section-label { font-size: 11px; color: #666; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: #222; }
+.hint-count { color: #a100ff; }
+.hint-list { margin-bottom: 1.5rem; }
+.hint-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid #1e1e1e; }
+.hint-dot { width: 6px; height: 6px; background: #a100ff; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+.hint-text { font-size: 13px; color: #ccc; line-height: 1.6; }
+.answer-block { background: #161616; border: 1.5px solid #333; padding: 1.25rem; margin-bottom: 1rem; }
+.answer-label { font-size: 11px; color: #888; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2px; }
+.answer-label-sub { font-size: 10px; color: #555; margin-bottom: 10px; }
+.answer-rules { background: #1e1e1e; border-left: 3px solid #a100ff; padding: 10px 12px; margin-bottom: 14px; }
+.answer-rule { font-size: 10px; color: #aaa; line-height: 1.8; }
+.answer-rule-sub { font-size: 8px; color: #555; line-height: 1.6; }
+.result-header { padding: 2rem 1.5rem; margin-bottom: 1.5rem; }
+.result-header.correct { background: #a100ff; }
+.result-header.incorrect { background: #2a2a2a; }
+.result-status { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 6px; }
+.result-title { font-size: 30px; font-weight: 500; color: #fff; margin-bottom: 4px; }
+.result-title-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 6px; }
+.result-answer { font-size: 14px; color: rgba(255,255,255,0.9); margin-top: 6px; }
+.result-team { font-size: 14px; color: rgba(255,255,255,0.8); margin-top: 4px; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 1.5rem 1.5rem; }
+.stat-card { background: #161616; border: 1.5px solid #2a2a2a; padding: 1rem; }
+.stat-num { font-size: 28px; font-weight: 500; color: #a100ff; }
+.stat-label { font-size: 11px; color: #666; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+.stat-label-sub { font-size: 10px; color: #444; }
+.fin-btn { display: block; margin: 0 1.5rem 1.5rem; width: calc(100% - 3rem); padding: 13px; background: #fff; border: none; color: #0a0a0a; font-size: 13px; cursor: pointer; letter-spacing: 0.08em; text-transform: uppercase; }
+.admin-header { background: #0a0a0a; padding: 1.25rem 1.5rem; border-bottom: 2px solid #a100ff; display: flex; align-items: center; justify-content: space-between; }
+.admin-title { font-size: 15px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+.admin-badge { font-size: 10px; background: #a100ff; color: #fff; padding: 3px 8px; letter-spacing: 0.08em; text-transform: uppercase; }
+.back-btn { font-size: 11px; color: #666; cursor: pointer; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 8px; border: 1px solid #333; }
+.back-btn:hover { color: #fff; border-color: #666; }
+.admin-body { padding: 1.25rem 1.5rem; }
+.admin-section { margin-bottom: 1.5rem; }
+.admin-section-title { font-size: 11px; color: #666; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.admin-section-title::after { content: ''; flex: 1; height: 1px; background: #222; }
+.control-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.ctrl-btn { flex: 1; padding: 11px; border: 1.5px solid #444; background: #1e1e1e; color: #ccc; font-size: 12px; font-weight: 500; cursor: pointer; letter-spacing: 0.08em; text-transform: uppercase; }
+.ctrl-btn:hover:not(:disabled) { border-color: #a100ff; color: #fff; }
+.ctrl-btn.danger { border-color: #ff4444; color: #ff4444; background: #1a0a0a; }
+.ctrl-btn.success { border-color: #00cc66; color: #00cc66; background: #0a1a0a; }
+.ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.status-pill { display: inline-block; font-size: 11px; padding: 3px 10px; letter-spacing: 0.06em; text-transform: uppercase; margin-left: 8px; }
+.status-pill.waiting { background: #1a1400; color: #ffaa00; border: 1px solid #ffaa00; }
+.status-pill.active { background: #0a1a0a; color: #00cc66; border: 1px solid #00cc66; }
+.status-pill.closed { background: #1a0a0a; color: #ff4444; border: 1px solid #ff4444; }
+.ranking-table { width: 100%; border-collapse: collapse; }
+.ranking-table th { font-size: 10px; color: #555; letter-spacing: 0.08em; text-transform: uppercase; text-align: left; padding: 6px 0; border-bottom: 1px solid #222; }
+.ranking-table td { font-size: 13px; color: #ccc; padding: 10px 0; border-bottom: 1px solid #161616; vertical-align: middle; }
+.correct-badge { font-size: 10px; color: #a100ff; border: 1px solid #a100ff; padding: 2px 5px; letter-spacing: 0.04em; margin-left: 4px; }
+.progress-mini { height: 4px; background: #222; margin-top: 4px; }
+.progress-mini-fill { height: 100%; background: #a100ff; }
+.team-progress-grid { display: grid; gap: 8px; }
+.team-progress-card { background: #161616; border: 1px solid #222; padding: 10px 12px; }
+.team-progress-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.team-progress-name { font-size: 13px; color: #ccc; }
+.team-progress-score { font-size: 13px; font-weight: 500; color: #a100ff; }
+.team-progress-hints { font-size: 11px; color: #555; margin-bottom: 4px; }
+.admin-pw-wrap { padding: 2rem 1.5rem; }
+.admin-pw-title { font-size: 18px; font-weight: 500; color: #fff; margin-bottom: 6px; }
+.admin-pw-sub { font-size: 13px; color: #666; margin-bottom: 1.5rem; }
+.confetti-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; overflow: hidden; }
+.confetti-piece { position: absolute; top: -10px; opacity: 0; animation: confetti-fall linear forwards; }
+@keyframes confetti-fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 15% { transform: translateX(-8px); } 30% { transform: translateX(8px); } 45% { transform: translateX(-6px); } 60% { transform: translateX(6px); } 75% { transform: translateX(-3px); } 90% { transform: translateX(3px); } }
+@keyframes flash-red { 0% { background: #2a2a2a; } 20% { background: #4a0000; } 60% { background: #2a0000; } 100% { background: #2a2a2a; } }
+@keyframes pulse-green { 0%,100% { background: #00cc66; } 50% { background: #00ff88; } }
+.shake { animation: shake 0.5s ease; }
+.flash-red { animation: flash-red 0.8s ease; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-logo">
+      <div class="header-left">
+        <div class="logo-mark"></div>
+        <span class="header-title">CODE HUNT CHALLENGE</span>
+      </div>
+      <span class="admin-link" onclick="showAdminLogin()">Admin</span>
+    </div>
+  </div>
+
+  <!-- START -->
+  <div id="screen-start" class="screen active">
+    <div class="body">
+      <div class="page-title">Let's <span>Hunt</span>.</div>
+      <div class="page-sub" id="start-team-label">チームを確認中...</div>
+      <div id="notice-waiting" class="notice-bar">
+        ゲーム開始前です。管理者の合図をお待ちください。<br>
+        <span style="font-size:11px;color:#aa66cc;">The game hasn't started yet. Please wait for the host's signal.</span>
+      </div>
+      <div id="notice-closed" class="notice-bar" style="border-color:#ff4444;color:#ff4444;background:#1a0a0a;">
+        回答受付は終了しました。<br>
+        <span style="font-size:11px;">Submissions are now closed.</span>
+      </div>
+      <div class="team-grid" id="team-grid" style="display:none;"></div>
+      <button class="start-btn" id="start-btn" disabled onclick="startGame()">Start Mission — ゲームスタート</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="screen-game" class="screen">
+    <div style="background:#161616;border-bottom:1px solid #2a2a2a;padding:10px 1.5rem;display:flex;align-items:center;gap:10px;">
+      <div class="logo-mark" style="width:16px;height:16px;"></div>
+      <span style="font-size:12px;color:#888;letter-spacing:.08em;text-transform:uppercase;">Code Hunt Challenge</span>
+      <span style="font-size:12px;color:#a100ff;letter-spacing:.06em;font-weight:500;" id="game-team-label"></span>
+    </div>
+    <div class="body" style="padding-bottom:0;">
+      <div class="input-block">
+        <div class="input-label">パスワードを入力 / Enter Password</div>
+        <div class="input-label-sub">番人からもらったパスワードを入力してください / Enter the password from the guardian</div>
+        <div class="input-row">
+          <input class="pw-input" id="pw-input" type="text" placeholder="Password" onkeydown="if(event.key==='Enter')submitPw()" autocomplete="off" autocapitalize="characters">
+          <button class="pw-btn" onclick="submitPw()">入力</button>
+        </div>
+        <div id="pw-toast" class="toast"></div>
+      </div>
+      <div class="hint-list">
+        <div class="section-label">収集済みヒント / Hints Collected <span class="hint-count" id="hint-count">0</span> / 10</div>
+        <div id="hint-list"></div>
+      </div>
+    </div>
+    <div style="padding:0 1.5rem 1.5rem;">
+      <div class="answer-block">
+        <div class="answer-label">最終回答 / Final Answer</div>
+        <div class="answer-label-sub">+3pt for correct / 正解で +3pt、不正解で +1pt</div>
+        <div class="answer-rules">
+          <div class="answer-rule">・最終回答はご自身のテーブルに戻り、チーム全員で相談して決めてください</div>
+          <div class="answer-rule-sub">Please return to your table and discuss the answer with your whole team.</div>
+          <div class="answer-rule" style="margin-top:6px;">・回答が決まりましたら代表者はチームメンバー全員が着席していることを確認し、幹事テーブルまでお越しください</div>
+          <div class="answer-rule-sub">Once decided, the representative should confirm all members are seated, then come to the host's table.</div>
+          <div class="answer-rule" style="margin-top:6px;">・最終回答の入力は1チーム1回までです（誤字にご注意を！）</div>
+          <div class="answer-rule-sub">Each team may submit only once. Please check for typos!</div>
+        </div>
+        <button id="answer-btn" onclick="openModal()" disabled style="width:100%;padding:13px;background:#333;border:none;color:#666;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:not-allowed;">LOCKED</button>
+        <div id="answer-toast" class="toast"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="screen">
+    <div id="confetti-wrap" class="confetti-wrap"></div>
+    <div class="result-header" id="result-header">
+      <div class="result-status" id="result-status">Mission Complete</div>
+      <div class="result-title" id="result-title">正解！</div>
+      <div class="result-title-sub" id="result-title-sub"></div>
+      <div class="result-answer" id="result-answer"></div>
+      <div class="result-team" id="result-team"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="res-hints">0</div><div class="stat-label">Hints Collected</div><div class="stat-label-sub">収集ヒント数</div></div>
+      <div class="stat-card"><div class="stat-num" id="res-score">0</div><div class="stat-label">Total Points</div><div class="stat-label-sub">合計スコア</div></div>
+    </div>
+    <button class="fin-btn" onclick="showNiceHunting()">← トップに戻る / Back to Top</button>
+  </div>
+
+  <!-- NICE HUNTING -->
+  <div id="screen-nicehunting" class="screen">
+    <div id="nh-confetti" class="confetti-wrap"></div>
+    <div style="min-height:100vh;background:#0a0a0a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 1.5rem;">
+      <div class="logo-mark" style="width:40px;height:40px;margin-bottom:1.5rem;"></div>
+      <div style="font-size:52px;font-weight:500;color:#fff;line-height:1.1;margin-bottom:12px;">Nice<br><span style="color:#a100ff;">Hunting!!</span></div>
+      <div style="font-size:15px;color:rgba(255,255,255,0.6);letter-spacing:.04em;margin-bottom:2.5rem;">Thank you for your challenge!</div>
+      <div style="width:48px;height:2px;background:#a100ff;margin-bottom:2rem;"></div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.25);letter-spacing:.12em;text-transform:uppercase;">CDAI Meetup 2026</div>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div id="screen-admin-login" class="screen">
+    <div class="admin-pw-wrap">
+      <div class="admin-pw-title">Admin Access</div>
+      <div class="admin-pw-sub">管理者パスワードを入力してください</div>
+      <div class="input-row" style="margin-bottom:8px;">
+        <input class="pw-input" id="admin-pw-input" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')checkAdminPw()">
+        <button class="pw-btn" onclick="checkAdminPw()">Enter</button>
+      </div>
+      <div id="admin-pw-toast" class="toast"></div>
+      <div style="margin-top:1rem;"><span class="back-btn" onclick="showScreen('screen-start')">← 戻る</span></div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="screen-admin" class="screen">
+    <div class="admin-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="admin-title">Admin Dashboard</span>
+        <span class="admin-badge">管理者</span>
+      </div>
+      <span class="back-btn" onclick="leaveAdmin()">← 退出</span>
+    </div>
+    <div class="admin-body">
+      <div class="admin-section">
+        <div class="admin-section-title">ゲーム状態 / Game Status <span id="game-status-pill" class="status-pill waiting">待機中</span></div>
+        <div class="control-row">
+          <button class="ctrl-btn success" id="btn-open" onclick="openGame()">回答受付を開始</button>
+          <button class="ctrl-btn danger" id="btn-close" onclick="closeGame()" disabled>回答を締め切る</button>
+        </div>
+        <div class="control-row">
+          <button class="ctrl-btn" style="border-color:#ffaa00;color:#ffaa00;" onclick="applyBonus()">上位3チームにボーナス付与</button>
+        </div>
+        <div class="control-row">
+          <button class="ctrl-btn" style="border-color:#555;color:#555;" onclick="resetAll()">全データリセット</button>
+        </div>
+      </div>
+      <div class="admin-section">
+        <div class="admin-section-title">最終回答ランキング / Final Answer Ranking</div>
+        <table class="ranking-table">
+          <thead><tr><th style="width:24px;">#</th><th>チーム</th><th style="width:60px;text-align:right;">回答時刻</th><th style="width:50px;text-align:right;">Pt</th></tr></thead>
+          <tbody id="admin-ranking-body"></tbody>
+        </table>
+      </div>
+      <div class="admin-section">
+        <div class="admin-section-title">チーム進捗 / Team Progress</div>
+        <div class="team-progress-grid" id="admin-progress-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL ANSWER MODAL -->
+<div id="modal-overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:100;align-items:center;justify-content:center;padding:1.5rem;">
+  <div style="background:#161616;border:1.5px solid #a100ff;padding:1.5rem;width:100%;max-width:400px;">
+    <div style="font-size:11px;color:#a100ff;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;">最終回答 / Final Answer</div>
+    <div style="font-size:13px;color:#ccc;margin-bottom:4px;">回答を入力してください。</div>
+    <div style="font-size:11px;color:#555;margin-bottom:1.25rem;">1回のみ有効です。誤字にご注意を！<br>You have one chance. Check for typos!</div>
+    <div class="input-row" style="margin-bottom:8px;">
+      <input class="pw-input" id="modal-answer-input" type="text" placeholder="回答を入力 / Enter your answer" onkeydown="if(event.key==='Enter')confirmAnswer()" autocomplete="off">
+      <button class="pw-btn" onclick="confirmAnswer()">決定</button>
+    </div>
+    <div id="modal-answer-toast" class="toast" style="margin-bottom:8px;"></div>
+    <button onclick="closeModal()" style="width:100%;padding:10px;background:transparent;border:1px solid #333;color:#666;font-size:12px;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;">キャンセル / Cancel</button>
+  </div>
+</div>
+
+<script>
+const TEAMS = ['チームA','チームB','チームC','チームD','チームE','チームF','チームG','チームH'];
+const CORRECT_ANSWERS = ['ANTHROPIC','アンソロピック','あんそろぴっく','アンスロピック','あんすろぴっく'];
+const ADMIN_PW = 'KANJI2026';
+const FINAL_PW = 'FINAL';
+const STORAGE_KEY = 'cdai_game_v12';
+const HINTS = [
+  { pw: 'ETHICAL',   text: '丁寧で、倫理的で、少し慎重すぎるくらい真面目。これは誰の個性？' },
+  { pw: 'KEY',       text: '「鍵をかける」を意味するラテン語が語源とされる名前。' },
+  { pw: 'MONET',     text: '印象派を代表する画家。名字は「モネ」、名前は？' },
+  { pw: 'STYLE',     text: '私はあなたの文章のスタイルを学習して、その人らしい文体で書き直すことができる。' },
+  { pw: 'TOKEN',     text: '200,000トークンの文脈を一度に処理できる。長い文書を丸ごと読ませるならこっち。' },
+  { pw: 'ARTIFACTS', text: '私はコードを書くと、会話とは別の専用パネルに表示する。この機能を「Artifacts」という。' },
+  { pw: 'UPLOAD',    text: 'PDFや画像をそのままアップロードして、内容を要約・分析させることができる。' },
+  { pw: 'TERMINAL',  text: '私はターミナルを操作して、あなたのPCを直接動かすことができる。' },
+  { pw: 'PARENT',    text: '上記全ての「私」を作った会社は？私の生みの親は？' },
+  { pw: 'WORD',      text: '「博愛的な」を意味する英単語の頭4文字を取り除くと私の名前が現れる。' },
+];
+
+// ---- State ----
+const gameState = { status: 'waiting', teams: {}, bonusApplied: false };
+let playerState = { team: null, collected: [], score: 0, answered: false, answeredAt: null, unlocked: false };
+let adminInterval = null;
+const $ = id => document.getElementById(id);
+
+// ---- Storage ----
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ status: gameState.status, teams: gameState.teams, bonusApplied: gameState.bonusApplied })); } catch(e) {}
+}
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (s) { gameState.status = s.status || 'waiting'; gameState.teams = s.teams || {}; gameState.bonusApplied = s.bonusApplied || false; }
+  } catch(e) {}
+}
+loadState();
+
+function getGameStatus() { return gameState.status; }
+function saveGlobal(g) { gameState.status = g.status; saveState(); }
+function saveTeam(team, data) { gameState.teams[team] = data; saveState(); }
+function getTeams() { return gameState.teams; }
+function isCorrectAnswer(val) {
+  const n = val.trim().toUpperCase().replace(/\s/g, '');
+  return CORRECT_ANSWERS.some(a => a.toUpperCase().replace(/\s/g, '') === n);
+}
+
+// ---- URL Team Detection ----
+function getTeamFromUrl() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const t = params.get('team');
+    if (!t) return null;
+    const num = parseInt(t);
+    if (!isNaN(num) && num >= 1 && num <= TEAMS.length) return TEAMS[num - 1];
+    return TEAMS.find(n => n === t || n.toUpperCase() === t.toUpperCase()) || null;
+  } catch(e) { return null; }
+}
+
+const URL_TEAM = getTeamFromUrl();
+
+if (URL_TEAM) {
+  playerState.team = URL_TEAM;
+  $('start-team-label').textContent = URL_TEAM + ' — 管理者の合図をお待ちください';
+  $('start-team-label').style.color = '#a100ff';
+} else {
+  $('start-team-label').textContent = 'チームを選択 / Select your team';
+  $('start-team-label').style.color = '#888';
+  const grid = $('team-grid');
+  grid.style.display = 'grid';
+  TEAMS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'team-btn';
+    btn.textContent = t;
+    btn.onclick = () => {
+      document.querySelectorAll('.team-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      playerState.team = t;
+      $('start-team-label').textContent = t + ' — 管理者の合図をお待ちください';
+      $('start-team-label').style.color = '#a100ff';
+      updateStartBtn();
+    };
+    grid.appendChild(btn);
+  });
+}
+
+// ---- Start Screen ----
+function updateStartBtn() {
+  const status = getGameStatus();
+  const btn = $('start-btn');
+  $('notice-waiting').classList.remove('active');
+  $('notice-closed').classList.remove('active');
+  if (status === 'waiting') { $('notice-waiting').classList.add('active'); btn.disabled = true; }
+  else if (status === 'closed') { $('notice-closed').classList.add('active'); btn.disabled = true; }
+  else { btn.disabled = !playerState.team; }
+}
+
+function backToStart() { showScreen('screen-start'); }
+
+// ---- Game ----
+function startGame() {
+  if (getGameStatus() !== 'open') return;
+  playerState.collected = []; playerState.score = 0; playerState.answered = false; playerState.answeredAt = null; playerState.unlocked = false;
+  const existing = getTeams()[playerState.team];
+  if (existing) {
+    playerState.collected = existing.collected || [];
+    playerState.score = existing.score || 0;
+    playerState.answered = existing.answered || false;
+    playerState.answeredAt = existing.answeredAt || null;
+    playerState.unlocked = existing.unlocked || false;
+  }
+  $('game-team-label').textContent = playerState.team;
+  showScreen('screen-game');
+  renderHints();
+  updateAnswerBtn();
+  if (playerState.unlocked) unlockAnswer();
+}
+
+function submitPw() {
+  if (getGameStatus() === 'closed') { showToast('pw-toast', 'error', '回答受付は終了しました。 / Submissions are closed.'); return; }
+  const val = $('pw-input').value.trim().toUpperCase();
+  $('pw-input').value = '';
+  if (val === FINAL_PW) {
+    if (playerState.answered) { showToast('pw-toast', 'warn', 'すでに回答済みです。 / Already submitted.'); return; }
+    unlockAnswer();
+    showToast('pw-toast', 'success', '最終回答が解放されました！ / Final answer unlocked!');
+    return;
+  }
+  const hint = HINTS.find(h => h.pw === val);
+  if (!hint) { showToast('pw-toast', 'error', 'パスワードが違います。番人に確認してください。 / Incorrect password.'); }
+  else if (playerState.collected.includes(val)) { showToast('pw-toast', 'warn', 'このヒントはすでに収集済みです。 / Already collected.'); }
+  else { playerState.collected.push(val); playerState.score += 1; persistTeam(); renderHints(); showToast('pw-toast', 'success', 'ヒントを収集しました！ +1pt / Hint collected!'); }
+}
+
+function unlockAnswer() {
+  playerState.unlocked = true;
+  persistTeam();
+  const btn = $('answer-btn');
+  btn.disabled = false;
+  btn.textContent = 'CLICK HERE!';
+  btn.style.cssText = 'width:100%;padding:13px;background:#00cc66;border:none;color:#fff;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;animation:pulse-green 1s ease infinite;';
+}
+
+function updateAnswerBtn() {
+  const btn = $('answer-btn');
+  if (playerState.answered) {
+    btn.disabled = true;
+    btn.textContent = '回答済み / Submitted';
+    btn.style.cssText = 'width:100%;padding:13px;background:#222;border:none;color:#555;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:not-allowed;';
+  } else if (playerState.unlocked) {
+    btn.disabled = false;
+    btn.textContent = 'CLICK HERE!';
+    btn.style.cssText = 'width:100%;padding:13px;background:#00cc66;border:none;color:#fff;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;animation:pulse-green 1s ease infinite;';
+  } else {
+    btn.disabled = true;
+    btn.textContent = 'LOCKED';
+    btn.style.cssText = 'width:100%;padding:13px;background:#333;border:none;color:#666;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:not-allowed;';
+  }
+}
+
+function openModal() {
+  if (playerState.answered || !playerState.unlocked) return;
+  $('modal-answer-input').value = '';
+  $('modal-answer-toast').className = 'toast';
+  $('modal-overlay').style.display = 'flex';
+  setTimeout(() => $('modal-answer-input').focus(), 100);
+}
+
+function closeModal() { $('modal-overlay').style.display = 'none'; }
+
+function confirmAnswer() {
+  const val = $('modal-answer-input').value.trim();
+  if (!val) return;
+  if (getGameStatus() === 'closed') { showToast('modal-answer-toast', 'error', '回答受付は終了しました。'); return; }
+  const correct = isCorrectAnswer(val);
+  playerState.answered = true;
+  playerState.answeredAt = Date.now();
+  playerState.score += correct ? 3 : 1;
+  persistTeam();
+  updateAnswerBtn();
+  closeModal();
+  setTimeout(() => endGame(correct, val), 300);
+}
+
+function persistTeam() {
+  saveTeam(playerState.team, {
+    collected: playerState.collected,
+    score: playerState.score,
+    answered: playerState.answered,
+    answeredAt: playerState.answeredAt || null,
+    unlocked: playerState.unlocked,
+    hints: playerState.collected.length,
+    updatedAt: Date.now()
+  });
+}
+
+function endGame(correct, inputVal) {
+  $('res-hints').textContent = playerState.collected.length;
+  $('res-score').textContent = playerState.score;
+  const header = $('result-header');
+  if (correct) {
+    header.className = 'result-header correct';
+    $('result-status').textContent = 'Mission Complete';
+    $('result-title').textContent = 'Congratulations!!';
+    $('result-title-sub').textContent = '正解！おめでとうございます！';
+    $('result-answer').textContent = '回答: ' + inputVal;
+    launchConfetti();
+  } else {
+    header.className = 'result-header incorrect';
+    $('result-status').textContent = 'Submitted';
+    $('result-title').textContent = 'Oops! 惜しい！';
+    $('result-title-sub').textContent = '正解 / Correct Answer: Anthropic';
+    $('result-answer').textContent = 'あなたの回答 / Your answer: ' + inputVal;
+    setTimeout(() => {
+      header.classList.add('flash-red', 'shake');
+      setTimeout(() => header.classList.remove('flash-red', 'shake'), 900);
+    }, 100);
+  }
+  $('result-team').textContent = playerState.team + '  —  ' + playerState.score + ' pts';
+  showScreen('screen-result');
+}
+
+function showNiceHunting() {
+  showScreen('screen-nicehunting');
+  launchNhConfetti();
+}
+
+function launchConfetti() {
+  spawnConfetti('confetti-wrap', 80, 4000);
+}
+
+function launchNhConfetti() {
+  spawnConfetti('nh-confetti', 120, 6000);
+}
+
+function spawnConfetti(wrapId, count, duration) {
+  const wrap = $(wrapId);
+  wrap.innerHTML = '';
+  const colors = ['#a100ff','#ffffff','#ff44cc','#ffcc00','#00ccff','#ff6600'];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.width = (Math.random() * 8 + 6) + 'px';
+    el.style.height = (Math.random() * 8 + 6) + 'px';
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+    el.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+    el.style.animationDelay = (Math.random() * 1.5) + 's';
+    wrap.appendChild(el);
+  }
+  setTimeout(() => { wrap.innerHTML = ''; }, duration);
+}
+
+function renderHints() {
+  $('hint-count').textContent = playerState.collected.length;
+  const list = $('hint-list');
+  list.innerHTML = '';
+  playerState.collected.forEach(pw => {
+    const hint = HINTS.find(h => h.pw === pw);
+    if (!hint) return;
+    const item = document.createElement('div');
+    item.className = 'hint-item';
+    item.innerHTML = '<div class="hint-dot"></div><div class="hint-text">' + hint.text + '</div>';
+    list.appendChild(item);
+  });
+}
+
+function showToast(id, type, msg) {
+  const t = $(id);
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  setTimeout(() => { t.className = 'toast'; t.textContent = ''; }, 3000);
+}
+
+// ---- Admin ----
+function showAdminLogin() { showScreen('screen-admin-login'); }
+
+function checkAdminPw() {
+  const val = $('admin-pw-input').value.trim().toUpperCase();
+  $('admin-pw-input').value = '';
+  if (val === ADMIN_PW) { showScreen('screen-admin'); startAdminRefresh(); refreshAdminDashboard(); }
+  else { showToast('admin-pw-toast', 'error', 'パスワードが違います。'); }
+}
+
+function openGame() { saveGlobal({ status: 'open' }); refreshAdminDashboard(); updateStartBtn(); }
+function closeGame() { saveGlobal({ status: 'closed' }); refreshAdminDashboard(); }
+function resetAll() {
+  if (!confirm('全データをリセットしますか？')) return;
+  gameState.status = 'waiting'; gameState.teams = {}; gameState.bonusApplied = false;
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  refreshAdminDashboard();
+}
+
+function leaveAdmin() { clearInterval(adminInterval); showScreen('screen-start'); }
+
+function startAdminRefresh() {
+  clearInterval(adminInterval);
+  adminInterval = setInterval(refreshAdminDashboard, 3000);
+}
+
+function applyBonus() {
+  const teams = getTeams();
+  const answered = TEAMS
+    .map(name => ({ name, ...(teams[name] || {}) }))
+    .filter(t => t.answered && t.answeredAt)
+    .sort((a, b) => a.answeredAt - b.answeredAt);
+  if (answered.length === 0) { alert('まだ回答したチームがいません。'); return; }
+  if (gameState.bonusApplied) { if (!confirm('ボーナスはすでに付与済みです。再度付与しますか？')) return; }
+  const bonuses = [3, 2, 1];
+  answered.slice(0, 3).forEach((t, i) => {
+    const d = teams[t.name] || {};
+    saveTeam(t.name, { ...d, score: (d.score || 0) + bonuses[i], bonus: bonuses[i] });
+  });
+  gameState.bonusApplied = true;
+  saveState();
+  refreshAdminDashboard();
+  alert('ボーナスを付与しました！\n1位 +3pt / 2位 +2pt / 3位 +1pt');
+}
+
+function refreshAdminDashboard() {
+  const status = getGameStatus();
+  const pill = $('game-status-pill');
+  const btnOpen = $('btn-open');
+  const btnClose = $('btn-close');
+  if (status === 'waiting') { pill.className = 'status-pill waiting'; pill.textContent = '待機中'; btnOpen.disabled = false; btnClose.disabled = true; }
+  else if (status === 'open') { pill.className = 'status-pill active'; pill.textContent = '受付中'; btnOpen.disabled = true; btnClose.disabled = false; }
+  else { pill.className = 'status-pill closed'; pill.textContent = '締め切り'; btnOpen.disabled = false; btnClose.disabled = true; }
+
+  const teams = getTeams();
+  const answered = TEAMS
+    .map(name => { const d = teams[name] || {}; return { name, score: d.score || 0, hints: d.hints || 0, answered: d.answered || false, answeredAt: d.answeredAt || null, bonus: d.bonus || 0 }; })
+    .filter(t => t.answered)
+    .sort((a, b) => (a.answeredAt || 0) - (b.answeredAt || 0));
+  const notAnswered = TEAMS
+    .map(name => { const d = teams[name] || {}; return { name, score: d.score || 0, hints: d.hints || 0, answered: false, answeredAt: null, bonus: 0 }; })
+    .filter(t => !t.answered && (t.score > 0 || t.hints > 0))
+    .sort((a, b) => b.score - a.score || b.hints - a.hints);
+  const sorted = [...answered, ...notAnswered];
+
+  const tbody = $('admin-ranking-body');
+  tbody.innerHTML = '';
+  if (sorted.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:#444;font-size:12px;padding:12px 0;">まだ参加チームがいません</td></tr>';
+  } else {
+    const rankColors = ['#ffd700','#c0c0c0','#cd7f32'];
+    sorted.forEach((t, i) => {
+      const tr = document.createElement('tr');
+      const rankStyle = i < 3 && t.answered ? 'font-weight:500;color:' + rankColors[i] : '';
+      const timeStr = t.answeredAt ? new Date(t.answeredAt).toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit', second:'2-digit'}) : '—';
+      const bonusBadge = t.bonus ? '<span style="font-size:10px;color:#ffaa00;border:1px solid #ffaa00;padding:1px 4px;margin-left:3px;">+' + t.bonus + 'bonus</span>' : '';
+      const answeredBadge = t.answered ? '<span class="correct-badge">回答済</span>' : '';
+      tr.innerHTML = '<td style="' + rankStyle + '">' + (i+1) + '</td><td>' + t.name + answeredBadge + bonusBadge + '</td><td style="text-align:right;color:#888;font-size:11px;">' + timeStr + '</td><td style="text-align:right;font-weight:500;color:#a100ff;">' + t.score + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  const grid = $('admin-progress-grid');
+  grid.innerHTML = '';
+  TEAMS.forEach(name => {
+    const d = teams[name] || {};
+    const hints = d.hints || 0;
+    const score = d.score || 0;
+    const pct = Math.round(hints / 10 * 100);
+    const timeStr = d.answeredAt ? new Date(d.answeredAt).toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit', second:'2-digit'}) : '';
+    const card = document.createElement('div');
+    card.className = 'team-progress-card';
+    const badge = d.answered ? '<span class="correct-badge">回答済</span>' : '';
+    const timeLine = timeStr ? '<div style="font-size:10px;color:#666;margin-bottom:4px;">回答時刻: ' + timeStr + '</div>' : '';
+    card.innerHTML = '<div class="team-progress-top"><span class="team-progress-name">' + name + ' ' + badge + '</span><span class="team-progress-score">' + score + ' pt</span></div>' + timeLine + '<div class="team-progress-hints">' + hints + ' / 10 ヒント収集</div><div class="progress-mini"><div class="progress-mini-fill" style="width:' + pct + '%"></div></div>';
+    grid.appendChild(card);
+  });
+}
+
+// ---- Screen ----
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  if (id === 'screen-start') { updateStartBtn(); clearInterval(adminInterval); }
+}
+
+updateStartBtn();
+</script>
+</body>
+</html>
